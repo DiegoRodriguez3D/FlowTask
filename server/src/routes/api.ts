@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { createBoard, getBoards, getBoardById } from '../controllers/boardController';
 import { createList } from '../controllers/listController';
-import { createCard } from '../controllers/cardController';
+import { createCard, updateCard } from '../controllers/cardController';
 
 const router = Router();
 
@@ -15,5 +15,6 @@ router.post('/lists', createList);
 
 // Cards
 router.post('/cards', createCard);
+router.put('/cards/:id', updateCard);
 
 export default router;
