@@ -1,0 +1,1 @@
+const mongoose = require('mongoose'); const User = require('./models/User').User; mongoose.connect('mongodb://localhost:27017/flowtask').then(async () => { const user = await mongoose.model('User').findOne(); console.log('USER_ID:', user._id); process.exit(0); });

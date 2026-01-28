@@ -5,14 +5,18 @@ import { useStore } from '@/store/useStore';
 import { KanbanList } from './KanbanList';
 import { DragDropContext, DropResult } from '@hello-pangea/dnd';
 
-const BOARD_ID = '6979e567fd2dd5de9435b303'; // TODO: Get from URL params or strict ID for now
+interface KanbanBoardProps {
+    boardId: string;
+}
 
-export const KanbanBoard = () => {
+export const KanbanBoard = ({ boardId }: KanbanBoardProps) => {
     const { currentBoard, fetchBoard, isLoading, error, moveCard } = useStore();
 
     useEffect(() => {
-        fetchBoard(BOARD_ID);
-    }, [fetchBoard]);
+        if (boardId) {
+            fetchBoard(boardId);
+        }
+    }, [fetchBoard, boardId]);
 
     const onDragEnd = (result: DropResult) => {
         const { destination, source, draggableId } = result;

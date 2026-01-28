@@ -33,11 +33,12 @@ export const getBoards = async (req: Request, res: Response) => {
     try {
         // TODO: Filter by logged in user (req.user)
         const { userId } = req.query;
-        if (!userId) return res.status(400).json({ message: 'UserId required' });
 
-        const boards = await Board.find({
-            $or: [{ owner: userId }, { members: userId }]
-        });
+        const query = userId
+            ? { $or: [{ owner: userId }, { members: userId }] }
+            : {}; // If no userId, return all boards (for now)
+
+        const boards = await Board.find(query);
         res.json(boards);
     } catch (error) {
         res.status(500).json({ message: 'Error fetching boards', error });

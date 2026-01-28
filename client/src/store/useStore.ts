@@ -30,11 +30,14 @@ export interface Board {
 }
 
 interface AppState {
+    boards: Board[];
     currentBoard: Board | null;
     isLoading: boolean;
     error: string | null;
     socket: Socket | null;
+    fetchBoards: () => Promise<void>;
     fetchBoard: (boardId: string) => Promise<void>;
+    createBoard: (title: string, userId: string) => Promise<string | null>;
     moveCard: (cardId: string, sourceListId: string, destListId: string, newIndex: number) => Promise<void>;
     initializeSocket: (boardId: string) => void;
     updateBoardFromSocket: (data: any) => void;
@@ -43,10 +46,36 @@ interface AppState {
 const SOCKET_URL = process.env.NEXT_PUBLIC_API_URL?.replace('/api', '') || 'http://localhost:5555';
 
 export const useStore = create<AppState>((set, get) => ({
+    boards: [],
     currentBoard: null,
     isLoading: false,
     error: null,
     socket: null,
+
+    fetchBoards: async () => {
+        set({ isLoading: true, error: null });
+        try {
+            const { data } = await api.get('/boards');
+            set({ boards: data, isLoading: false });
+        } catch (err) {
+            console.error(err);
+            set({ error: 'Failed to fetch boards', isLoading: false });
+        }
+    },
+
+    createBoard: async (title, userId) => {
+        set({ isLoading: true, error: null });
+        try {
+            const { data } = await api.post('/boards', { title, userId });
+            const currentBoards = get().boards;
+            set({ boards: [...currentBoards, data], isLoading: false });
+            return data._id;
+        } catch (err) {
+            console.error(err);
+            set({ error: 'Failed to create board', isLoading: false });
+            return null;
+        }
+    },
 
     fetchBoard: async (boardId) => {
         set({ isLoading: true, error: null });
